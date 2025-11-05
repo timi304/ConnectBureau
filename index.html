@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Bureau — Tom</title>
+<style>
+  :root{
+    --bg:#02040a;
+    --panel:#071025;
+    --neon:#00baff;
+    --neon-strong:#00f0ff;
+    --muted:#6fb0d6;
+    --glass: rgba(255,255,255,0.03);
+  }
+  html,body{height:100%;margin:0;font-family:Inter, ui-sans-serif, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Courier New", monospace;background:
+    radial-gradient(ellipse at 10% 10%, rgba(0,186,255,0.03), transparent 8%),
+    linear-gradient(180deg,#000 0%, var(--bg) 40%);
+    color:var(--neon);overflow:hidden}
+  body::before{
+    content:"";position:fixed;inset:0;opacity:0.06;
+    background-image:linear-gradient(transparent 24px, rgba(0,186,255,0.02) 25px), linear-gradient(90deg, transparent 24px, rgba(0,186,255,0.02) 25px);
+    background-size: 25px 25px, 25px 25px;pointer-events:none;
+  }
+
+  /* LOCK SCREEN */
+  #lock{
+    position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg, rgba(0,0,0,0.55), rgba(0,0,0,0.75));
+    z-index:50;backdrop-filter: blur(2px);
+  }
+  .lock-card{
+    width:min(820px,94%);background:linear-gradient(180deg, rgba(7,16,37,0.7), rgba(3,6,15,0.6));
+    border:1px solid rgba(0,186,255,0.12);
+    box-shadow:0 20px 60px rgba(0,0,0,0.6), inset 0 0 40px rgba(0,186,255,0.02);
+    padding:28px;border-radius:10px;display:flex;gap:20px;align-items:center;
+  }
+  .lock-left{flex:1;min-width:220px}
+  .lock-right{width:320px;padding:18px;background:linear-gradient(180deg, rgba(0,0,0,0.06), rgba(0,0,0,0.02));border-radius:8px;border:1px solid rgba(0,186,255,0.04)}
+  h1{margin:0;font-size:28px;letter-spacing:1px;color:var(--neon-strong)}
+  p.lead{margin:8px 0 0;color:var(--muted);font-size:13px}
+  .passbox{margin-top:18px;display:flex;gap:8px}
+  input[type=password]{
+    flex:1;padding:12px 14px;background:transparent;border:1px solid rgba(0,186,255,0.12);
+    outline:none;color:var(--neon);border-radius:8px;font-size:15px;
+    box-shadow:0 4px 18px rgba(0,186,255,0.02) inset;
+  }
+  button.unlock{
+    padding:12px 16px;border-radius:8px;background:linear-gradient(180deg,var(--neon), #008fb8);
+    color:#00101a;border:0;font-weight:700;cursor:pointer;box-shadow:0 6px 24px rgba(0,186,255,0.12);
+  }
+  .small{font-size:12px;opacity:0.8;color:var(--muted);margin-top:10px}
+
+  /* DASHBOARD / BUREAU */
+  #desktop{
+    position:fixed;inset:0;display:flex;flex-direction:column;gap:18px;padding:34px;box-sizing:border-box;visibility:hidden;
+  }
+  .topbar{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 12px;border-radius:10px;
+    background:linear-gradient(180deg, rgba(0,0,0,0.18), rgba(0,0,0,0.02));border:1px solid rgba(0,186,255,0.04);
+    backdrop-filter: blur(4px);
+  }
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{
+    width:48px;height:48px;border-radius:8px;background:linear-gradient(135deg,var(--neon), #007ea6);display:flex;align-items:center;justify-content:center;font-weight:900;color:#00101a;
+    box-shadow:0 8px 30px rgba(0,186,255,0.12), inset 0 -6px 14px rgba(255,255,255,0.06);
+  }
+  .brand h2{margin:0;font-size:18px;color:var(--neon-strong)}
+  .brand p{margin:0;font-size:12px;color:var(--muted)}
+
+  .widgets{display:grid;grid-template-columns: 420px 1fr;gap:18px;align-items:start;margin-top:8px}
+  .card{
+    background:linear-gradient(180deg, rgba(5,12,25,0.6), rgba(3,6,15,0.5));
+    border:1px solid rgba(0,186,255,0.06);padding:18px;border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,0.6);
+  }
+
+  /* welcome */
+  .welcome{display:flex;gap:18px;align-items:center}
+  .avatar{
+    width:84px;height:84px;border-radius:12px;background:linear-gradient(180deg,#001a24, rgba(0,186,255,0.08));
+    display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;color:var(--neon-strong);
+    box-shadow:0 10px 30px rgba(0,186,255,0.06);
+  }
+  .welcome h1{margin:0;font-size:26px}
+  .welcome p{margin:6px 0 0;color:var(--muted);font-size:13px}
+
+  /* quicklinks */
+  .icons{display:flex;gap:12px;margin-top:14px;flex-wrap:wrap}
+  .icon{
+    width:84px;height:84px;border-radius:10px;background:linear-gradient(180deg, rgba(0,186,255,0.04), rgba(0,186,255,0.02));
+    border:1px solid rgba(0,186,255,0.04);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--neon);
+    cursor:pointer;transition:transform .15s ease;box-shadow:0 8px 22px rgba(0,186,255,0.02)
+  }
+  .icon:hover{transform:translateY(-6px)}
+  .icon .g{font-size:22px;font-weight:800;color:var(--neon-strong)}
+  .icon small{font-size:12px;color:var(--muted)}
+
+  /* right column widgets */
+  .stats{display:flex;gap:12px}
+  .stat{flex:1;padding:12px;border-radius:10px;border:1px solid rgba(0,186,255,0.04);background:var(--glass);text-align:center}
+  .stat h3{margin:6px 0 0;color:var(--neon-strong)}
+  .stat p{margin:6px 0 0;font-size:13px;color:var(--muted)}
+
+  /* terminal widget */
+  .terminal{
+    margin-top:12px;background:linear-gradient(180deg, rgba(0,0,0,0.2), rgba(0,0,0,0.1));padding:12px;border-radius:8px;border:1px solid rgba(0,186,255,0.03);
+    font-family: "Courier New", monospace;color:var(--neon);max-height:260px;overflow:auto;font-size:13px;
+  }
+  .footerbar{
+    margin-top:auto;padding:10px 12px;border-radius:10px;background:linear-gradient(180deg, rgba(0,0,0,0.08), rgba(0,0,0,0.02));
+    border:1px solid rgba(0,186,255,0.03);display:flex;align-items:center;justify-content:space-between;color:var(--muted)
+  }
+
+  .muted{color:var(--muted)}
+  .btn{
+    padding:8px 12px;border-radius:8px;background:transparent;border:1px solid rgba(0,186,255,0.08);color:var(--neon);cursor:pointer
+  }
+
+  @media (max-width:900px){
+    .widgets{grid-template-columns: 1fr;grid-auto-rows:auto}
+    .lock-card{flex-direction:column;gap:14px}
+    .lock-right{width:100%}
+  }
+</style>
+</head>
+<body>
+  <!-- LOCK / PASSWORD SCREEN -->
+  <div id="lock" aria-hidden="false">
+    <div class="lock-card" role="dialog" aria-modal="true" aria-label="Écran de connexion">
+      <div class="lock-left">
+        <h1>Accès réseau — AUTH</h1>
+        <p class="lead">Réseau privé • Saisie requise</p>
+
+        <div class="passbox" style="margin-top:18px">
+          <input id="pwd" type="password" placeholder="Mot de passe" aria-label="mot de passe">
+          <button class="unlock" id="unlockBtn">Déverrouiller</button>
+        </div>
+        <div class="small">Mot de passe stocké localement dans ce site — modifiable par l'auteur.</div>
+      </div>
+
+      <div class="lock-right">
+        <div style="display:flex;align-items:center;gap:12px">
+          <div style="width:48px;height:48px;border-radius:8px;background:linear-gradient(135deg,var(--neon), #007ea6);display:flex;align-items:center;justify-content:center;font-weight:900;color:#00101a">T</div>
+          <div>
+            <div style="font-weight:700;color:var(--neon-strong)">Bureau personnel</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:6px">Appareil: <span id="device">—</span></div>
+          </div>
+        </div>
+
+        <div style="margin-top:14px">
+          <div style="font-size:12px;color:var(--muted)">Informations visibles :</div>
+          <ul style="margin:8px 0 0 18px;color:var(--neon);font-size:13px">
+            <li id="info-ua">userAgent —</li>
+            <li id="info-res">résolution —</li>
+            <li id="info-lang">langue —</li>
+          </ul>
+        </div>
+
+        <div style="margin-top:12px;font-size:12px;color:var(--muted)">Aucune donnée sensible n'est envoyée.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DESKTOP -->
+  <main id="desktop" aria-hidden="true">
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo">T</div>
+        <div>
+          <h2 id="brand-title">Tom — Réseau Privé</h2>
+          <p id="brand-sub" class="muted">Interface personnelle • style néon bleu</p>
+        </div>
+      </div>
+      <div style="display:flex;gap:12px;align-items:center">
+        <div class="muted" id="clock">--:--</div>
+        <button class="btn" id="lockBtn">Verrouiller</button>
+      </div>
+    </div>
+
+    <div class="widgets">
+      <div>
+        <div class="card">
+          <div class="welcome">
+            <div class="avatar" id="avatar">T</div>
+            <div>
+              <h1 id="welcome">Bienvenue, Tom</h1>
+              <p class="muted" id="welcome-sub">Accès au réseau privé — tableau de bord personnalisé</p>
+              <div class="icons" style="margin-top:8px">
+                <div class="icon" onclick="openApp('Drive')"><div class="g"></div><small>Drive</small></div>
+                <div class="icon" onclick="openApp('Terminal')"><div class="g">⌘</div><small>Terminal</small></div>
+                <div class="icon" onclick="openApp('Photos')"><div class="g">🖼</div><small>Photos</small></div>
+                <div class="icon" onclick="openApp('Notes')"><div class="g">✎</div><small>Notes</small></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="muted" style="margin-top:14px">Raccourcis & accès rapide</div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <div style="font-weight:700;color:var(--neon-strong)">Fichiers récents</div>
+            <div class="muted" style="font-size:13px" id="recent-count">— éléments</div>
+          </div>
+          <div class="terminal" id="file-list" aria-live="polite" style="margin-top:10px">
+            <!-- liste de fichiers -->
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card" style="display:flex;flex-direction:column;gap:12px">
+          <div style="display:flex;gap:12px">
+            <div class="stat">
+              <div style="font-size:12px;color:var(--muted)">Système</div>
+              <h3 id="stat-platform">—</h3>
+              <p class="muted" id="stat-ua">user agent</p>
+            </div>
+            <div class="stat">
+              <div style="font-size:12px;color:var(--muted)">Écran</div>
+              <h3 id="stat-res">—</h3>
+              <p class="muted">résolution</p>
+            </div>
+          </div>
+
+          <div>
+            <div style="font-weight:700;color:var(--neon-strong)">Journal visuel</div>
+            <div class="terminal" id="activity-log" style="margin-top:10px">Chargement du journal...</div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <div style="font-weight:700;color:var(--neon-strong)">Actions rapides</div>
+            <div class="muted" style="font-size:13px">interface</div>
+          </div>
+          <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap">
+            <button class="btn" onclick="toast('Mode présentation activé')">Présentation</button>
+            <button class="btn" onclick="toast('Alarmes masquées')">Masquer alarmes</button>
+            <button class="btn" onclick="toast('Nettoyage RAM')">Optimiser</button>
+            <button class="btn" onclick="downloadArchive()">Télécharger archive</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footerbar">
+      <div>Etat: <strong style="color:var(--neon-strong)" id="online-state">Actif</strong></div>
+      <div class="muted">Profil: <strong>Tom</strong> • <span id="tz">—</span></div>
+    </div>
+  </main>
+
+<script>
+/*
+  Client-side UI. Pour changer le mot de passe, modifie la constante PASSWORD.
+  Ce fichier fonctionne sans envoyer de données sensibles.
+*/
+const PASSWORD = "tom123"; // <- modifier si besoin
+
+// éléments
+const lock = document.getElementById('lock');
+const desktop = document.getElementById('desktop');
+const unlockBtn = document.getElementById('unlockBtn');
+const pwdInput = document.getElementById('pwd');
+const lockBtn = document.getElementById('lockBtn');
+const deviceEl = document.getElementById('device');
+const infoUA = document.getElementById('info-ua');
+const infoRes = document.getElementById('info-res');
+const infoLang = document.getElementById('info-lang');
+
+const statPlatform = document.getElementById('stat-platform');
+const statRes = document.getElementById('stat-res');
+const statUa = document.getElementById('stat-ua');
+const tzEl = document.getElementById('tz');
+const fileListEl = document.getElementById('file-list');
+const recentCount = document.getElementById('recent-count');
+const activityLog = document.getElementById('activity-log');
+const welcomeEl = document.getElementById('welcome');
+const avatar = document.getElementById('avatar');
+const brandTitle = document.getElementById('brand-title');
+const clockEl = document.getElementById('clock');
+const onlineState = document.getElementById('online-state');
+
+// Récupère uniquement des informations locales non sensibles
+function populateInfo(){
+  const ua = navigator.userAgent || "inconnu";
+  const res = (screen.width && screen.height) ? screen.width + "×" + screen.height : "inconnu";
+  const lang = navigator.language || "—";
+  const platform = navigator.platform || "—";
+  const tz = (Intl && Intl.DateTimeFormat) ? Intl.DateTimeFormat().resolvedOptions().timeZone||'—' : '—';
+
+  deviceEl.textContent = platform;
+  infoUA.textContent = "userAgent — " + ua;
+  infoRes.textContent = "résolution — " + res;
+  infoLang.textContent = "langue — " + lang;
+
+  statPlatform.textContent = platform;
+  statRes.textContent = res;
+  statUa.textContent = ua.slice(0,40) + (ua.length>40 ? "…" : "");
+  tzEl.textContent = tz;
+  onlineState.textContent = navigator.onLine ? "En ligne" : "Hors ligne";
+
+  welcomeEl.textContent = "Bienvenue, Tom";
+  avatar.textContent = "T";
+  brandTitle.textContent = "Tom — Réseau Privé";
+}
+populateInfo();
+
+// liste de fichiers affichée localement
+const files = [
+  "rapport_projet.pdf",
+  "cv_tom_v3.docx",
+  "photos_vacances/2025_07_01.jpg",
+  "notes/td_math.txt",
+  "config/secret.cfg"
+];
+function renderFiles(){
+  fileListEl.innerHTML = "";
+  files.forEach(f=>{
+    const el = document.createElement('div');
+    el.textContent = "• " + f;
+    fileListEl.appendChild(el);
+  });
+  recentCount.textContent = files.length + " éléments";
+}
+renderFiles();
+
+function initActivity(){
+  const lines = [
+    "Chargement du profil...",
+    "Dashboard initialisé",
+    "Vérification intégrité visuelle: OK",
+    "Modules: widgets, quicklinks, terminal",
+    "Aucun service réseau externe démarré"
+  ];
+  activityLog.textContent = "";
+  let i=0;
+  const t = setInterval(()=>{
+    if(i<lines.length){
+      activityLog.textContent += lines[i] + "\n";
+      activityLog.scrollTop = activityLog.scrollHeight;
+      i++;
+    } else {
+      clearInterval(t);
+    }
+  }, 420);
+}
+initActivity();
+
+// horloge
+function tickClock(){ 
+  const d = new Date();
+  clockEl.textContent = d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+}
+setInterval(tickClock,1000); tickClock();
+
+// toasts visuels
+function toast(msg){
+  const el = document.createElement('div');
+  el.textContent = msg;
+  Object.assign(el.style,{position:'fixed',right:'20px',bottom:'20px',padding:'10px 14px',background:'rgba(0,0,0,0.6)',border:'1px solid rgba(0,186,255,0.06)',color:'var(--neon)',borderRadius:'8px',zIndex:9999,backdropFilter:'blur(4px)'});
+  document.body.appendChild(el);
+  setTimeout(()=>el.style.opacity='0',2200);
+  setTimeout(()=>el.remove(),3000);
+}
+
+// actions
+function openApp(name){
+  toast(name + " ouvert");
+}
+function downloadArchive(){
+  const blob = new Blob(["Archive personnelle — Tom."], {type:'text/plain'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = "tom_archive.txt";
+  document.body.appendChild(a); a.click();
+  a.remove(); URL.revokeObjectURL(url);
+}
+
+// flux verrouillage/déverrouillage
+function unlock(){
+  const val = pwdInput.value || "";
+  if(val === PASSWORD){
+    lock.style.display = 'none';
+    lock.setAttribute('aria-hidden','true');
+    desktop.style.visibility = 'visible';
+    desktop.setAttribute('aria-hidden','false');
+    toast('Bienvenue Tom — accès autorisé');
+  } else {
+    const c = document.querySelector('.lock-card');
+    c.animate([{transform:'translateX(0)'},{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'translateX(0)'}],{duration:360});
+    toast('Mot de passe incorrect');
+  }
+  pwdInput.value = "";
+  pwdInput.focus();
+}
+unlockBtn.addEventListener('click',unlock);
+pwdInput.addEventListener('keydown',e=>{ if(e.key === 'Enter') unlock(); });
+lockBtn.addEventListener('click',()=>{
+  desktop.style.visibility = 'hidden';
+  desktop.setAttribute('aria-hidden','true');
+  lock.style.display = 'flex';
+  lock.setAttribute('aria-hidden','false');
+  pwdInput.focus();
+});
+
+// Mesure de sécurité : bloquer par défaut certaines méthodes réseau (préventif)
+try{
+  window.fetch = function(){ console.warn("fetch désactivé sur cette page"); return Promise.reject("disabled"); };
+  XMLHttpRequest.prototype.open = function(){ console.warn("XHR désactivé sur cette page"); return; };
+}catch(e){/* ignore */}
+
+// raccourci clavier: L pour verrouiller
+document.addEventListener('keydown', e=>{
+  if(e.key.toLowerCase() === 'l') lockBtn.click();
+});
+
+// focus sur le mot de passe au chargement
+window.addEventListener('load', ()=>{ pwdInput.focus(); });
+
+// petit effet visuel
+setInterval(()=>{
+  if(Math.random() > 0.985){
+    document.body.style.filter = "brightness(0.88) saturate(1.1)";
+    setTimeout(()=>document.body.style.filter = "", 90);
+  }
+}, 300);
+</script>
+</body>
+</html>
